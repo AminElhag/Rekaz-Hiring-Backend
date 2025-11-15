@@ -1,0 +1,108 @@
+### Blob Storage API Example Requests
+### You can use these with VS Code REST Client extension or similar tools
+
+@baseUrl = http://localhost:5000
+@token = dev-token-12345
+
+### Health Check (No Auth Required)
+GET {{baseUrl}}/health
+
+### Store a Blob - Simple Text
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "hello-world",
+  "data": "SGVsbG8gV29ybGQ="
+}
+
+### Retrieve a Blob
+GET {{baseUrl}}/v1/blobs/hello-world
+Authorization: Bearer {{token}}
+
+### Store a Blob - JSON Data (base64 encoded)
+# Original: {"name":"test","value":123}
+# Base64: eyJuYW1lIjoidGVzdCIsInZhbHVlIjoxMjN9
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "json-data",
+  "data": "eyJuYW1lIjoidGVzdCIsInZhbHVlIjoxMjN9"
+}
+
+### Store a Blob - Long Text
+# Original: "This is a longer piece of text that demonstrates storing more complex data"
+# Base64: VGhpcyBpcyBhIGxvbmdlciBwaWVjZSBvZiB0ZXh0IHRoYXQgZGVtb25zdHJhdGVzIHN0b3JpbmcgbW9yZSBjb21wbGV4IGRhdGE=
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "long-text",
+  "data": "VGhpcyBpcyBhIGxvbmdlciBwaWVjZSBvZiB0ZXh0IHRoYXQgZGVtb25zdHJhdGVzIHN0b3JpbmcgbW9yZSBjb21wbGV4IGRhdGE="
+}
+
+### Store with Path-like ID
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "documents/2024/report.txt",
+  "data": "QW51YWwgUmVwb3J0IDIwMjQ="
+}
+
+### Store with UUID ID
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "data": "VVVJRCBiYXNlZCBibG9i"
+}
+
+### Test Error Cases
+
+### 1. Missing Authentication
+GET {{baseUrl}}/v1/blobs/hello-world
+
+### 2. Invalid Base64 Data
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "invalid-data",
+  "data": "this-is-not-valid-base64!!!"
+}
+
+### 3. Duplicate ID (run after storing hello-world)
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "hello-world",
+  "data": "RHVwbGljYXRl"
+}
+
+### 4. Non-existing Blob
+GET {{baseUrl}}/v1/blobs/does-not-exist
+Authorization: Bearer {{token}}
+
+### 5. Missing Required Fields
+POST {{baseUrl}}/v1/blobs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "test"
+}
+
+### 6. Invalid Token
+GET {{baseUrl}}/v1/blobs/hello-world
+Authorization: Bearer invalid-token-xyz
